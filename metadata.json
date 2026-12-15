@@ -1,0 +1,6 @@
+{
+  "name": "Luqmax Car Care",
+  "description": "Aplikasi tempahan servis penjagaan interior kereta, mata ganjaran pelanggan, dan pengurusan admin untuk Luqmax Car Care.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

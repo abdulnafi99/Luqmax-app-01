@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #030811;
+  --glass: rgba(20, 42, 72, 0.45);
+  --line: rgba(90, 170, 255, 0.22);
+  --blue: #1493ff;
+  --ice: #8fd0ff;
+  --text: #eef6ff;
+  --mute: #93a8c2;
+  --red: #ff6b7a;
+  --green: #43d39e;
+  --amber: #ffc55c;
+}
+
+@layer base {
+  body {
+    font-family: 'Exo 2', system-ui, sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 500px at 100% 0%, #0b3a73 0%, transparent 65%),
+      radial-gradient(700px 600px at 0% 100%, #07264d 0%, transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+  }
+
+  h1, h2, h3 {
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ice);
+    outline-offset: 2px;
+  }
+}
+
+.glass-panel {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
