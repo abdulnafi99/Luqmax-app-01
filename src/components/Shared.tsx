@@ -109,7 +109,7 @@ export function Modal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center safe-area-modal bg-black/75 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-label={title}
@@ -314,7 +314,7 @@ export function Toast({ message }: { message: string | null }) {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 12, scale: 0.96 }}
           transition={{ type: 'spring', stiffness: 440, damping: 32 }}
-          className="fixed bottom-24 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[calc(100%-2rem)] rounded-xl border border-[#67b4ff]/45 bg-[#081529]/95 px-4 py-3 text-center text-sm font-medium text-white shadow-2xl backdrop-blur-md"
+          className="fixed safe-area-toast left-1/2 -translate-x-1/2 z-50 max-w-sm w-[calc(100%-2rem)] rounded-xl border border-[#67b4ff]/45 bg-[#081529]/95 px-4 py-3 text-center text-sm font-medium text-white shadow-2xl backdrop-blur-md"
         >
           {message}
         </motion.div>

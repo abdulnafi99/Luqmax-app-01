@@ -26,6 +26,7 @@ import {
 } from './components/AdminViews';
 import { AuthView } from './components/AuthView';
 import { Logo, Modal, StatusLabel, Toast } from './components/Shared';
+import { OfflineIndicator, PWAInstallButton } from './components/PWAComponents';
 import { BookingView, HomeView, ProfileView, RewardView } from './components/UserViews';
 import {
   STORAGE_KEY,
@@ -452,10 +453,10 @@ export default function App() {
         <motion.div
           key="screen-admin"
           {...viewMotionProps}
-          className="min-h-screen flex flex-col lg:flex-row"
+          className="min-h-[100dvh] flex flex-col lg:flex-row"
         >
           {/* Mobile Admin Header */}
-          <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#030811]/90 backdrop-blur-md border-b border-white/10">
+          <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between safe-area-sticky-top pb-3 pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] bg-[#030811]/90 backdrop-blur-md border-b border-white/10">
             <Logo cfg={db.cfg} />
             <button
               type="button"
@@ -500,11 +501,12 @@ export default function App() {
                       );
                     })}
                   </nav>
-                  <div className="pt-3 border-t border-white/10">
+                  <div className="pt-3 border-t border-white/10 flex flex-wrap gap-2">
+                    <PWAInstallButton />
                     <button
                       type="button"
                       onClick={handleLogout}
-                      className="w-full min-h-[44px] px-3.5 rounded-xl border border-rose-400/35 bg-rose-500/10 text-xs font-semibold text-rose-200 hover:bg-rose-500/20 flex items-center gap-2.5 cursor-pointer"
+                      className="flex-1 min-h-[44px] px-3.5 rounded-xl border border-rose-400/35 bg-rose-500/10 text-xs font-semibold text-rose-200 hover:bg-rose-500/20 flex items-center gap-2.5 cursor-pointer"
                     >
                       <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>Log keluar</span>
@@ -551,7 +553,10 @@ export default function App() {
               </nav>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-white/10">
+            <div className="mt-6 pt-4 border-t border-white/10 space-y-2">
+              <div className="flex">
+                <PWAInstallButton />
+              </div>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -564,7 +569,7 @@ export default function App() {
           </aside>
 
           {/* Admin Content */}
-          <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl w-full mx-auto">
+          <main className="flex-1 py-4 pl-[calc(1rem+env(safe-area-inset-left))] pr-[calc(1rem+env(safe-area-inset-right))] pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-6 lg:p-8 max-w-5xl w-full mx-auto">
             <AnimatePresence mode="wait">
               <motion.div key={`admin-tab-${adminTab}`} {...viewMotionProps}>
                 {adminTab === 'overview' ? (
@@ -634,7 +639,7 @@ export default function App() {
     ];
 
     return (
-      <motion.div key="screen-user" {...viewMotionProps} className="min-h-screen pb-24">
+      <motion.div key="screen-user" {...viewMotionProps} className="min-h-[100dvh] safe-area-root safe-area-pb">
         <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
           <AnimatePresence mode="wait">
             <motion.div key={`user-tab-${userTab}`} {...viewMotionProps}>
@@ -679,7 +684,7 @@ export default function App() {
 
         <nav
           aria-label="Navigasi utama"
-          className="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-white/15 bg-[#061124]/92 backdrop-blur-xl px-2 py-1.5 shadow-2xl grid grid-cols-4 gap-1"
+          className="fixed safe-area-bottom-nav left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem-env(safe-area-inset-left)-env(safe-area-inset-right))] max-w-md rounded-2xl border border-white/15 bg-[#061124]/92 backdrop-blur-xl px-2 py-1.5 shadow-2xl grid grid-cols-4 gap-1"
         >
           {userNav.map(({ id, label, Icon }) => {
             const active = userTab === id;
@@ -714,6 +719,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <OfflineIndicator />
       <AnimatePresence mode="wait">{renderBody()}</AnimatePresence>
       {bookingDetailModal}
       <Toast message={toastMsg} />

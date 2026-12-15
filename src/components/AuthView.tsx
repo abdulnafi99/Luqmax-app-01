@@ -4,6 +4,7 @@ import { Lock, Shield, UserCheck } from 'lucide-react';
 import { iso, uid } from '../data/store';
 import type { BusinessConfig, Database, Session, User } from '../types';
 import { Logo, Modal } from './Shared';
+import { PWAInstallButton } from './PWAComponents';
 
 export function AuthView({
   cfg,
@@ -111,16 +112,19 @@ export function AuthView({
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div className="min-h-[100dvh] safe-area-root flex items-center justify-center p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:p-6">
       <motion.div
         initial={{ opacity: 0, y: 18, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
         className="w-full max-w-md glass-panel p-6 sm:p-8 shadow-2xl"
       >
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Logo cfg={cfg} />
-          <span className="text-xs font-medium text-[#9cb6df]">{cfg.contact}</span>
+          <div className="flex items-center gap-2">
+            <PWAInstallButton compact />
+            <span className="text-xs font-medium text-[#9cb6df]">{cfg.contact}</span>
+          </div>
         </div>
 
         <div className="mt-6">

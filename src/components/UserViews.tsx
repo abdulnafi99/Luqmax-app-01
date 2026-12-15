@@ -40,6 +40,7 @@ import type {
   UserTab,
 } from '../types';
 import { BookingCard, ConfirmModal, Logo, Modal, StarRating } from './Shared';
+import { PWAInstallButton } from './PWAComponents';
 
 export function HomeView({
   db,
@@ -108,11 +109,14 @@ export function HomeView({
     <div className="space-y-6">
       <header className="flex items-center justify-between gap-3">
         <Logo cfg={db.cfg} />
-        <div className="text-right">
-          <p className="text-xs font-semibold text-[#96d2ff] uppercase tracking-wider">
-            Ahli {tier}
-          </p>
-          <p className="text-xs text-[#9cb6df] tabular-nums">{user.points} mata</p>
+        <div className="flex items-center gap-3">
+          <PWAInstallButton compact />
+          <div className="text-right">
+            <p className="text-xs font-semibold text-[#96d2ff] uppercase tracking-wider">
+              Ahli {tier}
+            </p>
+            <p className="text-xs text-[#9cb6df] tabular-nums">{user.points} mata</p>
+          </div>
         </div>
       </header>
 
@@ -1151,6 +1155,7 @@ export function ProfileView({
             <Bell className="h-3.5 w-3.5" aria-hidden="true" />
             Notifikasi
           </button>
+          <PWAInstallButton />
           <button
             type="button"
             onClick={onLogout}
