@@ -27,6 +27,7 @@ import {
 import { AuthView } from './components/AuthView';
 import { Logo, Modal, StatusLabel, Toast } from './components/Shared';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAComponents';
+import { SplashScreen } from './components/SplashScreen';
 import { BookingView, HomeView, ProfileView, RewardView } from './components/UserViews';
 import {
   STORAGE_KEY,
@@ -736,6 +737,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <SplashScreen />
       <OfflineIndicator />
       <AnimatePresence mode="wait">{renderBody()}</AnimatePresence>
       {bookingDetailModal}
