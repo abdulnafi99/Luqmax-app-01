@@ -988,10 +988,10 @@ export function RewardsAdminView({
 
   const allRedemptions = useMemo(
     () =>
-      db.users.flatMap((u) =>
-        u.red.map((r) => ({ ...r, userName: u.name })),
-      ),
-    [db.users],
+      db.redemptions.length > 0
+        ? db.redemptions.map((r) => ({ ...r, userName: r.userName || 'Pelanggan' }))
+        : db.users.flatMap((u) => u.red.map((r) => ({ ...r, userName: u.name }))),
+    [db.redemptions, db.users],
   );
 
   return (
@@ -1122,16 +1122,22 @@ export function RewardsAdminView({
 export function SettingsView({
   cfg,
   onSaveCfg,
-  onResetDemo,
+  onRestoreCatalogDefaults,
+  onGrantAdmin,
+  pendingAdmin,
   onNotify,
 }: {
   cfg: BusinessConfig;
   onSaveCfg: (next: BusinessConfig) => void;
-  onResetDemo: () => void;
+  onRestoreCatalogDefaults: () => void;
+  onGrantAdmin: (uid: string, email: string) => Promise<void>;
+  pendingAdmin: { uid: string; email: string } | null;
   onNotify: (msg: string) => void;
 }) {
   const [form, setForm] = useState<BusinessConfig>(cfg);
   const [resetOpen, setResetOpen] = useState(false);
+  const [adminUidInput, setAdminUidInput] = useState('');
+  const [adminEmailInput, setAdminEmailInput] = useState('admin@luqmax.app');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -1143,14 +1149,43 @@ export function SettingsView({
     onNotify('Tetapan bengkel disimpan.');
   };
 
+  const handleGrantSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!adminUidInput.trim() || !adminEmailInput.trim()) {
+      onNotify('Sila masukkan UID dan emel admin.');
+      return;
+    }
+    await onGrantAdmin(adminUidInput.trim(), adminEmailInput.trim().toLowerCase());
+    setAdminUidInput('');
+  };
+
   return (
     <div className="space-y-5">
       <div>
         <h1 className="text-xl sm:text-2xl font-extrabold text-white">Tetapan Bengkel</h1>
         <p className="text-xs sm:text-sm text-[#9cb6df] mt-1">
-          Kemas kini nama jenama, waktu operasi, hari bekerja, dan logo.
+          Kemas kini nama jenama, waktu operasi, hari bekerja, logo, dan akses admin.
         </p>
       </div>
+
+      {pendingAdmin ? (
+        <div className="glass-panel p-4 border-[#67b4ff]/40 bg-[#2e7bff]/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="text-xs space-y-0.5">
+            <p className="font-bold text-white">Permintaan Pengaktifan Admin</p>
+            <p className="text-[#c8dcff]">
+              Akaun <span className="font-mono text-[#96d2ff]">{pendingAdmin.email}</span> (UID:{' '}
+              <span className="font-mono">{pendingAdmin.uid}</span>) menunggu kelulusan akses admin.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void onGrantAdmin(pendingAdmin.uid, pendingAdmin.email)}
+            className="min-h-[40px] px-4 rounded-xl bg-gradient-to-br from-[#2e7bff] to-[#1a55cc] text-xs font-bold text-white cursor-pointer shrink-0"
+          >
+            Luluskan Admin Ini
+          </button>
+        </div>
+      ) : null}
 
       <form onSubmit={handleSubmit} className="glass-panel p-5 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -1233,10 +1268,10 @@ export function SettingsView({
           <button
             type="button"
             onClick={() => setResetOpen(true)}
-            className="min-h-[42px] px-4 rounded-xl border border-rose-400/40 bg-rose-500/15 text-xs font-semibold text-rose-200 cursor-pointer inline-flex items-center gap-1.5"
+            className="min-h-[42px] px-4 rounded-xl border border-amber-400/40 bg-amber-500/15 text-xs font-semibold text-amber-200 cursor-pointer inline-flex items-center gap-1.5"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Set semula data demo
+            Pulih katalog lalai
           </button>
           <button
             type="submit"
@@ -1247,15 +1282,55 @@ export function SettingsView({
         </div>
       </form>
 
+      <form onSubmit={handleGrantSubmit} className="glass-panel p-5 space-y-3.5">
+        <div>
+          <h2 className="text-sm font-bold text-white">Tambah Akses Admin Baharu</h2>
+          <p className="text-xs text-[#9cb6df] mt-0.5">
+            Masukkan Firebase Auth UID akaun admin (contoh: UID bagi admin@luqmax.app) untuk memberi akses pengurusan.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-semibold text-[#c8dcff] mb-1">Firebase UID</label>
+            <input
+              type="text"
+              value={adminUidInput}
+              onChange={(e) => setAdminUidInput(e.target.value)}
+              placeholder="Contoh: xYz123AbC..."
+              className="w-full min-h-[42px] rounded-xl border border-white/15 bg-black/30 px-3 text-sm text-white font-mono"
+              required
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold text-[#c8dcff] mb-1">Emel Admin</label>
+            <input
+              type="email"
+              value={adminEmailInput}
+              onChange={(e) => setAdminEmailInput(e.target.value)}
+              className="w-full min-h-[42px] rounded-xl border border-white/15 bg-black/30 px-3 text-sm text-white"
+              required
+            />
+          </div>
+        </div>
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            className="min-h-[40px] px-4 rounded-xl border border-[#67b4ff]/40 bg-[#2e7bff]/20 text-xs font-semibold text-[#96d2ff] cursor-pointer"
+          >
+            Beri Akses Admin
+          </button>
+        </div>
+      </form>
+
       <ConfirmModal
         open={resetOpen}
-        title="Set semula data demo"
-        message="Semua tempahan, pengguna tambahan, servis, dan review ubah suai akan dipulihkan ke data asal demo. Teruskan?"
-        confirmLabel="Set semula"
+        title="Pulih katalog & tetapan lalai"
+        message="Pakej servis, ganjaran, dan tetapan bengkel akan dipulihkan ke tetapan lalai Luqmax Car Care (akaun pelanggan & rekod tempahan kekal selamat). Teruskan?"
+        confirmLabel="Pulih sekarang"
         danger
         onConfirm={() => {
           setResetOpen(false);
-          onResetDemo();
+          onRestoreCatalogDefaults();
         }}
         onCancel={() => setResetOpen(false)}
       />

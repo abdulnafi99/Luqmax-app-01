@@ -1,7 +1,16 @@
-import type { Booking, BusinessConfig, Database, OwnerReview, Service, Session, User } from '../types';
+import type {
+  BookedSlot,
+  Booking,
+  BusinessConfig,
+  Database,
+  OwnerReview,
+  Reward,
+  Service,
+  User,
+} from '../types';
 
-export const STORAGE_KEY = 'luqmax_v1';
-export const SESSION_KEY = STORAGE_KEY + 's';
+export const ADMIN_EMAIL = 'admin@luqmax.app';
+export const OWNER_EMAIL = 'nafiqking@gmail.com';
 
 export const CARS = ['Sedan / Hatchback', 'SUV / MPV', '4x4 / Large MPV'] as const;
 export const METHODS = ['Hantar sendiri ke premis', 'Pickup by owner', 'Servis mobile di lokasi saya'] as const;
@@ -92,6 +101,68 @@ export function level(u: User): 'Platinum' | 'Gold' | 'Silver' {
   return 'Silver';
 }
 
+export function defaultServices(): Service[] {
+  const s = (id: string, name: string, desc: string, prices: [number, number, number], m: number): Service => ({
+    id,
+    name,
+    desc,
+    prices,
+    mins: m,
+    img: '',
+    on: true,
+  });
+
+  return [
+    s(
+      'S1',
+      'Essential Care',
+      'Clean & maintain: vacuum, dashboard, panel pintu, cermin dalam, floor mat dan pewangi ringan.',
+      [80, 120, 140],
+      90,
+    ),
+    s(
+      'S2',
+      'Deluxe Detail',
+      'Deep clean: semua dalam Essential, cucian kusyen & karpet, steam kawasan terpilih, rawatan kotoran dan bau.',
+      [150, 190, 250],
+      180,
+    ),
+    s(
+      'S3',
+      'Executive Finish',
+      'Steril & detail: semua dalam Deluxe, headliner, air vent, steam menyeluruh, penghapusan bau dan pemeriksaan akhir.',
+      [280, 330, 380],
+      300,
+    ),
+  ];
+}
+
+export const DEFAULT_ADDONS: [string, number][] = [
+  ['Headliner Cleaning', 50],
+  ['Seat Deep Clean', 40],
+  ['Carpet Deep Clean', 30],
+  ['Pet Hair Remover', 40],
+  ['Odour Treatment', 30],
+  ['Leather Clean & Conditioner', 50],
+  ['Heavy Stain Remover', 50],
+];
+
+export const DEFAULT_REWARDS: Reward[] = [
+  { id: 'R1', name: 'Baucar RM5', pts: 100 },
+  { id: 'R2', name: 'Baucar RM10', pts: 200 },
+  { id: 'R3', name: 'Baucar servis percuma', pts: 500 },
+];
+
+export const DEFAULT_CFG: BusinessConfig = {
+  name: 'Luqmax Car Care',
+  logo: '',
+  contact: 'Taiping & kawasan sekitar',
+  open: '09:00',
+  close: '19:00',
+  days: '1,2,3,4,5,6',
+  slot: 60,
+};
+
 export function defaultReviews(): OwnerReview[] {
   const today = new Date();
   const d1 = new Date(today);
@@ -144,154 +215,25 @@ export function defaultReviews(): OwnerReview[] {
   ];
 }
 
-export function seed(): Database {
-  const d = new Date();
-  d.setDate(d.getDate() + 2);
-  if (!d.getDay()) d.setDate(d.getDate() + 1);
-
-  const s = (id: string, name: string, desc: string, prices: [number, number, number], m: number): Service => ({
-    id,
-    name,
-    desc,
-    prices,
-    mins: m,
-    img: '',
-    on: true,
-  });
-
+export function createInitialDatabaseState(): Database {
   return {
-    users: [
-      {
-        id: 'U1',
-        name: 'Pelanggan Demo',
-        email: 'user@demo.com',
-        phone: '0123456789',
-        pass: '123456',
-        photo: '',
-        points: 250,
-        earned: 400,
-        hist: [{ d: iso(), t: 'Mata permulaan demo', p: 250 }],
-        red: [],
-      },
-    ],
-    services: [
-      s(
-        'S1',
-        'Essential Care',
-        'Clean & maintain: vacuum, dashboard, panel pintu, cermin dalam, floor mat dan pewangi ringan.',
-        [80, 120, 140],
-        90,
-      ),
-      s(
-        'S2',
-        'Deluxe Detail',
-        'Deep clean: semua dalam Essential, cucian kusyen & karpet, steam kawasan terpilih, rawatan kotoran dan bau.',
-        [150, 190, 250],
-        180,
-      ),
-      s(
-        'S3',
-        'Executive Finish',
-        'Steril & detail: semua dalam Deluxe, headliner, air vent, steam menyeluruh, penghapusan bau dan pemeriksaan akhir.',
-        [280, 330, 380],
-        300,
-      ),
-    ],
-    addons: [
-      ['Headliner Cleaning', 50],
-      ['Seat Deep Clean', 40],
-      ['Carpet Deep Clean', 30],
-      ['Pet Hair Remover', 40],
-      ['Odour Treatment', 30],
-      ['Leather Clean & Conditioner', 50],
-      ['Heavy Stain Remover', 50],
-    ],
-    rewards: [
-      { id: 'R1', name: 'Baucar RM5', pts: 100 },
-      { id: 'R2', name: 'Baucar RM10', pts: 200 },
-      { id: 'R3', name: 'Baucar servis percuma', pts: 500 },
-    ],
-    bookings: [
-      {
-        id: 'LQ-DEMO1',
-        uid: 'U1',
-        cust: 'Pelanggan Demo',
-        phone: '0123456789',
-        sname: 'Deluxe Detail',
-        car: CARS[0],
-        addons: [],
-        date: iso(d),
-        time: '10:00',
-        mins: 180,
-        price: 150,
-        status: 'Pending',
-        notes: '',
-        loc: 'Di premis',
-      },
-    ],
+    users: [],
+    services: defaultServices(),
+    addons: DEFAULT_ADDONS,
+    rewards: DEFAULT_REWARDS,
+    bookings: [],
+    bookedSlots: [],
+    redemptions: [],
     reviews: defaultReviews(),
-    cfg: {
-      name: 'Luqmax Car Care',
-      logo: '',
-      contact: 'Taiping & kawasan sekitar',
-      open: '09:00',
-      close: '19:00',
-      days: '1,2,3,4,5,6',
-      slot: 60,
-    },
+    cfg: DEFAULT_CFG,
   };
-}
-
-export function loadDb(): Database {
-  const base = seed();
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return base;
-    const parsed = JSON.parse(raw) as Partial<Database>;
-    return {
-      ...base,
-      ...parsed,
-      reviews: Array.isArray(parsed.reviews) ? parsed.reviews : base.reviews,
-      cfg: { ...base.cfg, ...(parsed.cfg || {}) },
-    };
-  } catch {
-    return base;
-  }
-}
-
-export function saveDb(db: Database): boolean {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export function loadSession(): Session | null {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
-    return raw ? (JSON.parse(raw) as Session) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function saveSession(ses: Session, keep: boolean): void {
-  const target = keep ? localStorage : sessionStorage;
-  target.setItem(SESSION_KEY, JSON.stringify(ses));
-}
-
-export function clearSession(): void {
-  localStorage.removeItem(SESSION_KEY);
-  sessionStorage.removeItem(SESSION_KEY);
 }
 
 export function getSlots(
   date: string,
   dur: number,
   cfg: BusinessConfig,
-  bookings: Booking[],
+  bookingsOrSlots: Array<Pick<Booking | BookedSlot, 'date' | 'time' | 'mins' | 'status'>>,
 ): Array<[string, boolean]> {
   const out: Array<[string, boolean]> = [];
   if (!date) return out;
@@ -302,7 +244,7 @@ export function getSlots(
   for (let t = mins(cfg.open); t + dur <= mins(cfg.close); t += Number(cfg.slot)) {
     const busy =
       (date === iso() && t <= nm) ||
-      bookings.some(
+      bookingsOrSlots.some(
         (b) =>
           b.date === date &&
           b.status !== 'Cancelled' &&
@@ -319,14 +261,14 @@ export function readImg(file: File): Promise<string> {
     const img = new Image();
     const url = URL.createObjectURL(file);
     img.onload = () => {
-      const k = Math.min(1, 500 / img.width);
+      const k = Math.min(1, 420 / img.width);
       const canvas = document.createElement('canvas');
-      canvas.width = img.width * k;
-      canvas.height = img.height * k;
+      canvas.width = Math.round(img.width * k);
+      canvas.height = Math.round(img.height * k);
       const ctx = canvas.getContext('2d');
       ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL('image/jpeg', 0.75));
+      resolve(canvas.toDataURL('image/jpeg', 0.7));
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);

@@ -1,15 +1,21 @@
 export type BookingStatus = 'Pending' | 'Approved' | 'Completed' | 'Cancelled';
 
 export interface PointHistory {
+  id?: string;
+  uid?: string;
   d: string;
   t: string;
   p: number;
 }
 
 export interface RedemptionRecord {
+  id?: string;
+  uid?: string;
+  userName?: string;
   d: string;
   n: string;
   code: string;
+  pts?: number;
 }
 
 export interface User {
@@ -17,7 +23,6 @@ export interface User {
   name: string;
   email: string;
   phone: string;
-  pass: string;
   photo: string;
   points: number;
   earned: number;
@@ -59,6 +64,15 @@ export interface Booking {
   photos?: string[];
 }
 
+export interface BookedSlot {
+  id: string;
+  uid: string;
+  date: string;
+  time: string;
+  mins: number;
+  status: BookingStatus;
+}
+
 export interface OwnerReview {
   id: string;
   car: string;
@@ -88,13 +102,10 @@ export interface Database {
   addons: [string, number][];
   rewards: Reward[];
   bookings: Booking[];
+  bookedSlots: BookedSlot[];
+  redemptions: RedemptionRecord[];
   reviews: OwnerReview[];
   cfg: BusinessConfig;
-}
-
-export interface Session {
-  role: 'user' | 'admin';
-  id?: string;
 }
 
 export interface BookingDraft {

@@ -449,9 +449,14 @@ export function BookingView({
   const slots = useMemo(
     () =>
       selectedService
-        ? getSlots(selectedDate, selectedService.mins, db.cfg, db.bookings)
+        ? getSlots(
+            selectedDate,
+            selectedService.mins,
+            db.cfg,
+            db.bookedSlots.length > 0 ? db.bookedSlots : db.bookings,
+          )
         : [],
-    [selectedDate, selectedService, db.cfg, db.bookings],
+    [selectedDate, selectedService, db.cfg, db.bookedSlots, db.bookings],
   );
 
   const addonTotal = useMemo(
@@ -1168,7 +1173,7 @@ export function ProfileView({
   db: Database;
   user: User;
   onUpdateProfile: (patch: Partial<User>) => void;
-  onChangePassword: (oldPass: string, newPass: string) => boolean;
+  onChangePassword: (oldPass: string, newPass: string) => Promise<boolean>;
   onLogout: () => void;
   onOpenBookingDetail: (b: Booking) => void;
   onUpdateBookingStatus: (id: string, status: BookingStatus) => void;
@@ -1203,15 +1208,15 @@ export function ProfileView({
     onNotify('Profil berjaya dikemas kini.');
   };
 
-  const handleSavePass = (e: React.FormEvent) => {
+  const handleSavePass = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newPass.length < 4) {
-      onNotify('Kata laluan baharu minimum 4 aksara.');
+    if (newPass.length < 6) {
+      onNotify('Kata laluan baharu minimum 6 aksara.');
       return;
     }
-    const ok = onChangePassword(oldPass, newPass);
+    const ok = await onChangePassword(oldPass, newPass);
     if (!ok) {
-      onNotify('Kata laluan semasa tidak tepat.');
+      onNotify('Kata laluan semasa tidak tepat atau akaun menggunakan log masuk Google.');
       return;
     }
     setPassOpen(false);

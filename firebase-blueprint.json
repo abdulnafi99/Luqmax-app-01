@@ -1,0 +1,494 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered customer profile and loyalty balance.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "photo": {
+          "type": "string",
+          "maxLength": 400000
+        },
+        "points": {
+          "type": "integer"
+        },
+        "earned": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "name", "email", "phone", "photo", "points", "earned", "createdAt", "updatedAt"]
+    },
+    "PointHistoryEntry": {
+      "title": "PointHistoryEntry",
+      "description": "Immutable loyalty point transaction record for a customer.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "d": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "t": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "p": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "d", "t", "p", "createdAt"]
+    },
+    "Redemption": {
+      "title": "Redemption",
+      "description": "Customer reward voucher redemption record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "d": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "n": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "code": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "pts": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "userName", "d", "n", "code", "pts", "createdAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized admin/owner record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "ServicePackage": {
+      "title": "ServicePackage",
+      "description": "Interior car care service package.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "desc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "prices": {
+          "type": "array"
+        },
+        "mins": {
+          "type": "integer"
+        },
+        "img": {
+          "type": "string",
+          "maxLength": 400000
+        },
+        "on": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "desc", "prices", "mins", "img", "on", "updatedAt"]
+    },
+    "RewardItem": {
+      "title": "RewardItem",
+      "description": "Redeemable voucher reward catalog item.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "pts": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "pts", "updatedAt"]
+    },
+    "OwnerReviewItem": {
+      "title": "OwnerReviewItem",
+      "description": "Workshop owner quality review featured on customer Home.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "car": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "pkg": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "rating": {
+          "type": "integer"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "img": {
+          "type": "string",
+          "maxLength": 400000
+        },
+        "on": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "car", "pkg", "rating", "title", "comment", "ownerName", "date", "img", "on", "createdAt", "updatedAt"]
+    },
+    "BookingRecord": {
+      "title": "BookingRecord",
+      "description": "Customer car interior detailing booking with 4 mandatory interior photos.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "cust": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "sname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "car": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "addons": {
+          "type": "array"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "time": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "mins": {
+          "type": "integer"
+        },
+        "price": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Approved", "Completed", "Cancelled"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "loc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "photos": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "uid", "cust", "phone", "sname", "car", "addons", "date", "time", "mins", "price", "status", "notes", "loc", "photos", "createdAt", "updatedAt"]
+    },
+    "BookedSlot": {
+      "title": "BookedSlot",
+      "description": "PII-free slot occupancy mirror for real-time schedule conflict checking.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "time": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "mins": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Approved", "Completed", "Cancelled"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "date", "time", "mins", "status", "updatedAt"]
+    },
+    "BusinessSettings": {
+      "title": "BusinessSettings",
+      "description": "Workshop configuration, operating hours, and add-on menu.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "logo": {
+          "type": "string",
+          "maxLength": 400000
+        },
+        "contact": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "open": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5
+        },
+        "close": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5
+        },
+        "days": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "slot": {
+          "type": "integer"
+        },
+        "addons": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "logo", "contact", "open", "close", "days", "slot", "addons", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer profile document keyed by Firebase Auth UID (PII restricted to owner or admin)."
+    },
+    "/pointHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/PointHistoryEntry" },
+      "description": "Customer point transaction history records."
+    },
+    "/redemptions/{redemptionId}": {
+      "schema": { "$ref": "#/entities/Redemption" },
+      "description": "Customer reward voucher redemptions."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Authorized administrator membership records."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServicePackage" },
+      "description": "Active and archived detailing service packages."
+    },
+    "/rewards/{rewardId}": {
+      "schema": { "$ref": "#/entities/RewardItem" },
+      "description": "Available loyalty rewards."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/OwnerReviewItem" },
+      "description": "Workshop owner quality reviews."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingRecord" },
+      "description": "Customer booking documents with PII and interior photos."
+    },
+    "/bookedSlots/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookedSlot" },
+      "description": "PII-free booked slot mirror for real-time schedule availability."
+    },
+    "/config/{configId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Workshop configuration document (business)."
+    }
+  }
+}
