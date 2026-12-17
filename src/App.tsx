@@ -60,7 +60,7 @@ export default function App() {
   const [userTab, setUserTab] = useState<UserTab>('home');
   const [adminTab, setAdminTab] = useState<AdminTab>('overview');
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
-  const [draft, setDraft] = useState<BookingDraft>({ car: 0, date: iso(), method: 0, addons: [] });
+  const [draft, setDraft] = useState<BookingDraft>({ car: 0, date: iso(), method: 0, addons: [], photos: ['', '', '', ''] });
   const [detailBooking, setDetailBooking] = useState<Booking | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -167,7 +167,7 @@ export default function App() {
       ...prev,
       bookings: [newBooking, ...prev.bookings],
     }));
-    setDraft({ car: 0, date: iso(), method: 0, addons: [] });
+    setDraft({ car: 0, date: iso(), method: 0, addons: [], photos: ['', '', '', ''] });
     setUserTab('home');
     notify(`Tempahan ${newBooking.id} dihantar. Menunggu pengesahan.`);
   };
@@ -408,6 +408,23 @@ export default function App() {
             <div className="text-xs">
               <p className="text-[#9cb6df]">Nota pelanggan</p>
               <p className="font-semibold text-white">{detailBooking.notes}</p>
+            </div>
+          ) : null}
+          {detailBooking.photos && detailBooking.photos.length > 0 ? (
+            <div className="pt-2 border-t border-white/10 space-y-2">
+              <p className="text-xs text-[#9cb6df]">
+                Gambar seat &amp; keadaan dalam kereta ({detailBooking.photos.length})
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {detailBooking.photos.map((src, i) => (
+                  <img
+                    key={i}
+                    src={src}
+                    alt={`Keadaan dalaman ${i + 1}`}
+                    className="w-full h-24 object-cover rounded-xl border border-white/15"
+                  />
+                ))}
+              </div>
             </div>
           ) : null}
         </div>

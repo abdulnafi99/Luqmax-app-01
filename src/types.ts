@@ -56,6 +56,7 @@ export interface Booking {
   status: BookingStatus;
   notes: string;
   loc: string;
+  photos?: string[];
 }
 
 export interface OwnerReview {
@@ -107,6 +108,7 @@ export interface BookingDraft {
   method?: number;
   loc?: string;
   notes?: string;
+  photos?: string[];
 }
 
 export type UserTab = 'home' | 'booking' | 'reward' | 'profile';

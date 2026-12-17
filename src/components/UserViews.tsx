@@ -4,6 +4,7 @@ import {
   Award,
   Bell,
   Calendar,
+  Camera,
   Car,
   Check,
   ChevronRight,
@@ -17,6 +18,7 @@ import {
   Phone,
   Sparkles,
   User as UserIcon,
+  X,
 } from 'lucide-react';
 import {
   CARS,
@@ -437,6 +439,9 @@ export function BookingView({
   const methodIdx = draft.method ?? 0;
   const locText = draft.loc ?? '';
   const notesText = draft.notes ?? '';
+  const photos =
+    draft.photos && draft.photos.length === 4 ? draft.photos : ['', '', '', ''];
+  const uploadedPhotoCount = photos.filter(Boolean).length;
 
   const [detailService, setDetailService] = useState<Service | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -465,6 +470,33 @@ export function BookingView({
     onChangeDraft({ ...draft, addons: next });
   };
 
+  const handlePhotoSelect = async (slotIdx: number, fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const files = Array.from(fileList).slice(0, 4);
+    const next = [...photos];
+    let target = slotIdx;
+    for (const file of files) {
+      const encoded = await readImg(file);
+      if (!encoded) continue;
+      if (target < 4 && !next[target]) {
+        next[target] = encoded;
+      } else if (files.length === 1) {
+        next[slotIdx] = encoded;
+      } else {
+        const emptyIdx = next.findIndex((p) => !p);
+        if (emptyIdx !== -1) next[emptyIdx] = encoded;
+      }
+      target++;
+    }
+    onChangeDraft({ ...draft, photos: next });
+  };
+
+  const handleRemovePhoto = (slotIdx: number) => {
+    const next = [...photos];
+    next[slotIdx] = '';
+    onChangeDraft({ ...draft, photos: next });
+  };
+
   const handleReviewBeforeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedService) {
@@ -486,6 +518,10 @@ export function BookingView({
     }
     if (methodIdx > 0 && !locText.trim()) {
       onNotify('Sila masukkan alamat pickup atau lokasi servis mobile.');
+      return;
+    }
+    if (uploadedPhotoCount < 4) {
+      onNotify(`Sila muat naik 4 gambar seat dan keadaan dalam kereta (${uploadedPhotoCount}/4).`);
       return;
     }
     setConfirmOpen(true);
@@ -515,6 +551,7 @@ export function BookingView({
       status: 'Pending',
       notes: notesText.trim(),
       loc: finalLoc,
+      photos: photos.filter(Boolean),
     };
 
     setConfirmOpen(false);
@@ -807,6 +844,102 @@ export function BookingView({
             placeholder="Contoh: Ada kesan tumpahan di kerusi belakang..."
             className="w-full rounded-xl border border-white/15 bg-black/30 p-3 text-sm text-white"
           />
+        </div>
+      </section>
+
+      {/* 6. 4 Interior Condition Photos (Mandatory) */}
+      <section className="glass-panel p-4 sm:p-5 space-y-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-sm font-bold text-white">
+            <Camera className="h-4 w-4 text-[#96d2ff]" aria-hidden="true" />
+            <span>6. Gambar Seat &amp; Keadaan Dalam Kereta (Wajib)</span>
+          </div>
+          <span
+            className={`text-xs font-bold tabular-nums ${
+              uploadedPhotoCount === 4 ? 'text-emerald-300' : 'text-[#96d2ff]'
+            }`}
+          >
+            {uploadedPhotoCount}/4 gambar
+          </span>
+        </div>
+        <p className="text-xs text-[#9cb6df]">
+          Sila muat naik 4 gambar keadaan semasa seat kereta dan ruang dalaman untuk rujukan pemeriksaan sebelum servis.
+        </p>
+
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            'Seat Hadapan',
+            'Seat Belakang',
+            'Dashboard & Konsol',
+            'Keadaan Dalam / Karpet',
+          ].map((slotLabel, slotIdx) => {
+            const imgSrc = photos[slotIdx];
+            return (
+              <div
+                key={slotLabel}
+                className={`relative rounded-xl border overflow-hidden transition ${
+                  imgSrc
+                    ? 'border-[#67b4ff]/50 bg-black/30'
+                    : 'border-dashed border-white/25 bg-white/[0.03] hover:border-[#67b4ff]/60'
+                }`}
+              >
+                {imgSrc ? (
+                  <div className="relative h-32 sm:h-36">
+                    <img
+                      src={imgSrc}
+                      alt={slotLabel}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-2.5 py-2 flex items-center justify-between gap-1">
+                      <span className="text-[11px] font-semibold text-white truncate">
+                        {slotIdx + 1}. {slotLabel}
+                      </span>
+                      <label className="text-[11px] font-semibold text-[#96d2ff] hover:underline cursor-pointer shrink-0">
+                        Tukar
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={(e) => {
+                            void handlePhotoSelect(slotIdx, e.target.files);
+                            e.target.value = '';
+                          }}
+                        />
+                      </label>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePhoto(slotIdx)}
+                      aria-label={`Padam gambar ${slotLabel}`}
+                      className="absolute top-1.5 right-1.5 h-7 w-7 rounded-full bg-black/70 border border-white/20 text-white inline-flex items-center justify-center hover:bg-rose-500/80 transition cursor-pointer"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <label className="h-32 sm:h-36 p-3 flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#2e7bff]/15 border border-[#67b4ff]/35 text-[#96d2ff]">
+                      <Camera className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="text-xs font-bold text-white leading-tight">
+                      {slotIdx + 1}. {slotLabel}
+                    </span>
+                    <span className="text-[11px] text-[#9cb6df]">Ketik untuk muat naik</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="sr-only"
+                      onChange={(e) => {
+                        void handlePhotoSelect(slotIdx, e.target.files);
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                )}
+              </div>
+            );
+          })}
         </div>
       </section>
 

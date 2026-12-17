@@ -123,7 +123,7 @@ export function Modal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ type: 'spring', stiffness: 420, damping: 32, mass: 0.85 }}
-            className="glass-panel w-full max-w-lg max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl"
+            className="glass-panel w-full max-w-lg max-h-[calc(100dvh-2rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto p-5 sm:p-6 shadow-2xl"
           >
             <div className="flex items-start justify-between gap-4 pb-3 border-b border-white/10">
               <h3 className="text-base sm:text-lg font-bold text-white leading-snug">{title}</h3>
